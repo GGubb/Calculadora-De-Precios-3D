@@ -1,113 +1,121 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora Impresión 3D</title>
-    
-    <link rel="icon" type="image/png" href="logo.png">
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-<div class="contenedor">
-
-    <div class="header">
-        <img src="logo.png" alt="Logo" class="logo">
-
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GoldForge · Calculadora de costos 3D</title>
+    <link rel="icon" href="logo.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body id="gf">
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <img src="logo.png" alt="" id="logo" />
+          <svg hidden viewBox="0 0 40 40" aria-hidden="true">
+            <path
+              d="M20 2 36 11V29L20 38 4 29V11Z M4 11 20 20 36 11M20 20V38M12 6.5 28 15.5M12 15.5 28 6.5M12 16V25L20 30"
+            /></svg
+          >GOLDFORGE
+        </div>
+        <div class="actions">
+          <button id="nuevo">Nuevo cálculo</button><button id="ejemplo">Cargar Circus</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="hero row">
         <div>
-            <h1>Calculadora de Costos 3D</h1>
-            <p class="subtitulo">Manufactura Aditiva</p>
+          <div class="tag">Impresión 3D · CLP</div>
+          <h1>Calculadora de costos</h1>
         </div>
-    </div>
-
-    <div class="formulario">
-
-        <div class="grupo">
-            <label>Precio del rollo ($)</label>
-            <input type="number" id="precioRollo" value="17000">
+        <small id="estado"></small>
+      </div>
+      <form id="calc" class="layout" autocomplete="off">
+        <div>
+          <section class="panel">
+            <label
+              >Producto<input id="producto" maxlength="90" value="Circus Deckbox" required
+            /></label>
+            <div class="row cabecera-piezas">
+              <h2>Piezas por producto</h2>
+              <button type="button" id="agregar">＋ Agregar pieza</button>
+            </div>
+            <p class="muted">
+              Ingresa gramos y tiempo por pieza, incluidos los soportes. Si laminaste una tanda
+              completa, usa una fila con cantidad 1 y los totales de la tanda.
+            </p>
+            <div id="piezas"></div>
+            <div class="row sum" id="totales"></div>
+          </section>
+          <section class="panel">
+            <h2>Filamento y energía</h2>
+            <div id="material" class="grid"></div>
+            <div class="note">
+              La merma suma filamento extra. Si el laminador ya incluye los soportes, evita
+              contarlos dos veces.
+            </div>
+          </section>
+          <details class="panel" open>
+            <summary>Uso de la impresora</summary>
+            <div id="maquina" class="grid"></div>
+            <div class="note">
+              El valor de la impresora se reparte entre sus horas útiles. Si tu tarifa de
+              mantenimiento ya incluye depreciación, deja el valor de la impresora en cero.
+            </div>
+          </details>
+          <details class="panel" open>
+            <summary>Insumos y terminaciones</summary>
+            <div id="insumos" class="grid"></div>
+          </details>
+          <details class="panel" open>
+            <summary>Diseño y prototipos</summary>
+            <div id="diseno" class="grid"></div>
+            <div class="note">
+              Distribuye el desarrollo entre las unidades que esperas vender. Para un diseño
+              exclusivo usa 1. Las pruebas usan los mismos costos de máquina, energía y material. En
+              extras incluye solo lo que no ingresaste en gramos u horas.
+            </div>
+          </details>
         </div>
-
-        <div class="grupo">
-            <label>Peso del rollo (g)</label>
-            <input type="number" id="pesoRollo" value="1000">
-        </div>
-
-        <div class="grupo">
-            <label>Peso de la pieza (g)</label>
-            <input type="number" id="pesoPieza" value="118">
-        </div>
-
-        <div class="grupo">
-            <label>Horas de impresión</label>
-            <input type="number" id="horas" value="8">
-        </div>
-
-        <div class="grupo">
-            <label>Minutos de impresión</label>
-            <input type="number" id="minutos" value="50">
-        </div>
-
-        <div class="grupo">
-            <label>Consumo impresora (W)</label>
-            <input type="number" id="consumo" value="70">
-        </div>
-
-        <div class="grupo">
-            <label>Tarifa eléctrica ($/kWh)</label>
-            <input type="number" id="tarifa" value="188">
-        </div>
-
-        <div class="grupo">
-            <label>Desperdicio (%)</label>
-            <input type="number" id="desperdicio" value="10">
-        </div>
-
-        <div class="grupo">
-            <label>Precio de venta ($)</label>
-            <input type="number" id="precioVenta" value="7000">
-        </div>
-
-    </div>
-
-    <button onclick="calcular()">Calcular</button>
-
-    <div class="resultado">
-
-        <h2>Resultados</h2>
-
-        <div class="filaResultado">
-            <span>Material</span>
-            <span id="costoMaterial">$0</span>
-        </div>
-
-        <div class="filaResultado">
-            <span>Electricidad</span>
-            <span id="costoElectricidad">$0</span>
-        </div>
-
-        <div class="filaResultado">
-            <span>Total</span>
-            <span id="costoTotal">$0</span>
-        </div>
-
-        <hr>
-
-        <div class="filaResultado">
-            <span>Ganancia</span>
-            <span id="ganancia">$0</span>
-        </div>
-
-        <div class="filaResultado">
-            <span>Margen</span>
-            <span id="margen">0%</span>
-        </div>
-
-    </div>
-
-</div>
-
-<script src="script.js"></script>
-
-</body>
+        <aside>
+          <section class="panel quote">
+            <div class="tag">Por producto terminado</div>
+            <h2>Precio y rentabilidad</h2>
+            <div class="grid two" id="venta"></div>
+            <p id="error" role="alert" class="bad" hidden></p>
+            <div id="resumen" aria-live="polite">
+              <div class="metrics">
+                <div class="muted">Ganancia estimada</div>
+                <div class="row" id="balance">
+                  <strong class="big" id="ganancia"></strong><span class="pill" id="margen"></span>
+                </div>
+                <div id="mensaje"></div>
+              </div>
+              <div id="precios"></div>
+              <div class="note" id="pendientes"></div>
+              <button class="wide primary" type="button" id="usar">Usar precio sugerido</button>
+              <div class="note">
+                El mínimo cubre los costos ingresados. El sugerido alcanza el margen sobre la venta
+                y se redondea hacia arriba a $100.
+              </div>
+            </div>
+          </section>
+          <section class="panel" id="desglose">
+            <h2>Desglose de costos</h2>
+            <div id="costos"></div>
+            <div class="note" id="detalle"></div>
+          </section>
+          <button type="submit" class="wide">Calcular y revisar</button>
+          <button type="button" class="wide" id="imprimir">Imprimir / Guardar PDF interno</button>
+          <div class="note">
+            En Circus son estimados el mantenimiento, los imanes, los insumos, el trabajo, los
+            fallos y las pruebas. Si registras las pruebas reales, reemplaza el estimado de $300. No
+            se agregan impuestos ni comisiones automáticamente.
+          </div>
+        </aside>
+      </form>
+    </main>
+    <script src="script.js"></script>
+  </body>
 </html>
